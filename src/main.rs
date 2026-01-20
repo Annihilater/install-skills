@@ -124,23 +124,13 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-/// 确保宿主技能目录存在并返回其路径
-fn ensure_host_skill_dir(host: Host) -> Result<PathBuf> {
+fn install_to_host(source: &Path, host: Host) -> Result<()> {
     let home_dir = home::home_dir().context("无法获取家目录")?;
     let target_dir = home_dir.join(host.skill_dir());
 
-    if target_dir.exists() && !target_dir.is_dir() {
-        anyhow::bail!("目标路径存在但不是目录: {}", target_dir.display());
-    }
-
+    // 确保目标目录存在
     fs::create_dir_all(&target_dir)
-        .with_context(|| format!("创建技能目录失败: {}", target_dir.display()))?;
-
-    Ok(target_dir)
-}
-
-fn install_to_host(source: &Path, host: Host) -> Result<()> {
-    let target_dir = ensure_host_skill_dir(host)?;
+        .with_context(|| format!("创建目标目录失败: {}", target_dir.display()))?;
 
     let skill_name = source
         .file_name()
